@@ -16,6 +16,7 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 concurrency:
   group: update-calendars
@@ -26,6 +27,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
+      # GitHub disattiva le esecuzioni pianificate dopo 60 giorni senza attività:
+      # riabilitare il workflow a ogni giro azzera il contatore.
+      - name: Keep schedule alive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/update-calendars.yml/enable"
+
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
